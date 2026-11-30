@@ -1,0 +1,10 @@
+{
+  "host": "smtp.gmail.com",
+  "port": 465,
+  "secure": true,
+  "user": "kisilselmuhasebecim@gmail.com",
+  "pass": "hjdhszxdnkvubfte",
+  "izin_ayni_hesap": true,
+  "dogrulama_atla": true,
+  "ad": "Kişisel Muhasebecim - KodErra Yazılım Destek"
+}
