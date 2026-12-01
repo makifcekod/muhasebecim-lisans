@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Koderra Yönetim (Web)</title>
+<style>
+:root{--bg:#f3f5f9;--kart:#fff;--yazi:#1c2733;--soluk:#617386;--cizgi:#dbe1e8;--ana:#1f5fbf;--ana2:#e8f0fc;--iyi:#14804a;--kotu:#c0392b;--uyari:#b7791f}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--kart:#19212b;--yazi:#e6ebf1;--soluk:#93a3b5;--cizgi:#2b3643;--ana:#5b9bf0;--ana2:#1d2b40;--iyi:#4cc38a;--kotu:#ef7b6e;--uyari:#e0b050}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:var(--kart);border-bottom:1px solid var(--cizgi);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header b{font-size:16px}header select{width:auto}
+nav{display:flex;gap:4px;padding:8px 12px;overflow:auto;background:var(--kart);border-bottom:1px solid var(--cizgi)}nav button{all:unset;cursor:pointer;padding:8px 14px;border-radius:8px;color:var(--soluk);font-weight:600;white-space:nowrap}nav button.on{background:var(--ana2);color:var(--ana)}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:0 0 12px}h2{font-size:15px;margin:0 0 10px}.alt{color:var(--soluk)}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px;margin-bottom:14px}
+.izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:12px;color:var(--soluk);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--cizgi);border-radius:8px;background:var(--bg);color:var(--yazi);font:inherit}textarea{min-height:80px}
+.sat{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.sat{grid-template-columns:1fr}}
+button.b{cursor:pointer;border:0;background:var(--ana);color:#fff;padding:10px 16px;border-radius:8px;font:inherit;font-weight:600}button.b.g{background:var(--ana2);color:var(--ana)}button.b.k{background:var(--kotu)}button.b.s{padding:4px 10px;font-size:12px}button.b:disabled{opacity:.5}
+.say{font-size:24px;font-weight:700}.et{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--ana2);color:var(--ana)}.et.iyi{background:rgba(20,128,74,.15);color:var(--iyi)}.et.kotu{background:rgba(192,57,43,.15);color:var(--kotu)}.et.uy{background:rgba(183,121,31,.18);color:var(--uyari)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--cizgi);vertical-align:top;font-size:13px}th{font-size:12px;color:var(--soluk)}
+.kod{font:12px/1.5 Consolas,monospace;word-break:break-all;background:var(--bg);border:1px dashed var(--cizgi);border-radius:8px;padding:10px;margin:8px 0}
+.uyar{background:rgba(183,121,31,.15);border:1px solid var(--uyari);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cb{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}.cb input{width:auto}
+.sec{display:none}.sec.on{display:block}#kilit{max-width:460px;margin:8vh auto;padding:0 16px}
+</style></head><body>
+<div id="kilit"><div class="kart"><h1>Koderra Yönetim (Web)</h1>
+<p class="alt" id="k-ac">Erişim jetonu bu tarayıcıda parolanızla şifrelenerek saklanır. Parola kaybolursa jetonu yeniden girersiniz.</p>
+<div id="k-jw"><label>GitHub jetonu (yalnızca veri deposuna yetkili olmalı)</label><input id="k-jeton" type="password" autocomplete="off"></div>
+<label id="k-pl">Parola (en az 8 karakter)</label><input id="k-parola" type="password" autocomplete="off">
+<div class="satir" style="margin-top:14px"><button class="b" id="k-btn">Giriş</button><button class="b g" id="k-sil" hidden>Kayıtlı jetonu sil</button></div><p id="k-hata" style="color:var(--kotu)"></p></div></div>
+
+<div id="uyg" hidden>
+<header><b>Koderra Yönetim</b><select id="pg"></select><span id="ust" class="alt"></span><span style="flex:1"></span><button class="b g s" onclick="kilitle()">Kilitle</button></header>
+<nav><button data-s="ozet" class="on">Özet</button><button data-s="lisans">Lisans</button><button data-s="surum">Sürüm</button><button data-s="bildirim">Bildirim</button><button data-s="islem">İşlemler</button></nav>
+<main>
+<div id="cevrimdisi" class="uyar" hidden></div>
+<section id="s-ozet" class="sec on"><h1>Genel bakış</h1><div class="izgara" id="gk"></div></section>
+
+<section id="s-lisans" class="sec"><h1>Lisans</h1><div class="kart"><div class="sat"><div><label>Platform</label><select id="l-pl"><option value="masaustu">Windows (masaüstü)</option><option value="mobil">Android (mobil)</option></select></div><div><label>Tür</label><select id="l-tur"><option value="bireysel">Bireysel</option><option value="kurumsal">Kurumsal</option></select></div></div>
+<div id="l-fw" hidden><label>Firma unvanı</label><input id="l-firma"></div>
+<div class="sat"><div><label>Ad soyad</label><input id="l-yetkili"></div><div><label>Telefon</label><input id="l-tel" inputmode="tel"></div></div>
+<div class="sat"><div><label>E-posta</label><input id="l-mail" type="email"></div><div><label>Makine / cihaz kodu</label><input id="l-mk" placeholder="ABCD-1234-EF56"></div></div>
+<div class="sat"><div><label>Gün (0 = sürekli)</label><input id="l-gun" type="number" min="0" value="0"></div><div></div></div>
+<label class="cb"><input type="checkbox" id="l-gonder" checked>Kodu müşteriye e-posta ile gönder</label>
+<div class="satir" style="margin-top:14px"><button class="b" onclick="lisansUret()">Lisans üret (istek gönder)</button></div></div>
+<div class="kart"><div class="satir" style="justify-content:space-between"><h2>Verilen lisanslar</h2><input id="l-ara" placeholder="Ara" style="max-width:240px"></div><div style="overflow:auto"><table id="l-tab"></table></div></div></section>
+
+<section id="s-surum" class="sec"><h1>Sürüm</h1><div class="kart"><div class="sat"><div><label>Platform</label><select id="s-pl"><option value="masaustu">Windows</option><option value="mobil">Android</option></select></div><div><label>Sürüm</label><input id="s-v" placeholder="2.5.4"></div></div>
+<label>İndirme adresi (https://, boş olabilir)</label><input id="s-url"><label>Notlar (her satır bir madde; boşsa masaüstündeki not dosyasından alınır)</label><textarea id="s-not"></textarea>
+<div class="satir" style="margin-top:12px"><button class="b" onclick="duyur(false)">Duyuruyu yayınla</button></div></div>
+<div class="kart"><h2>Zorunlu en düşük sürüm</h2><div class="sat"><div><label>Platform</label><select id="s-mpl"><option value="masaustu">Windows</option><option value="mobil">Android</option></select></div><div><label>En düşük sürüm (boş = yok)</label><input id="s-min"></div></div><div class="satir" style="margin-top:12px"><button class="b g" onclick="minKaydet()">Kaydet ve yayınla</button></div></div></section>
+
+<section id="s-bildirim" class="sec"><h1>Bildirim</h1><div class="kart"><div class="sat"><div><label>Kime</label><select id="m-hedef"><option value="hepsi">Windows + Android</option><option value="masaustu">Yalnızca Windows</option><option value="mobil">Yalnızca Android</option></select></div><div><label>Gün (0 = süresiz)</label><input id="m-gun" type="number" min="0" value="0"></div></div>
+<label>Başlık</label><input id="m-baslik" maxlength="100"><label>Metin</label><textarea id="m-metin" maxlength="800"></textarea><label>Bağlantı (https://)</label><input id="m-url"><label class="cb"><input type="checkbox" id="m-acil">Acil</label>
+<div class="satir" style="margin-top:12px"><button class="b" onclick="mesajGonder()">Bildirimi yayınla</button></div></div>
+<div class="kart"><h2>Yayındaki bildirimler</h2><div style="overflow:auto"><table id="m-tab"></table></div></div></section>
+
+<section id="s-islem" class="sec"><h1>İşlemler</h1><p class="alt">Gönderdiğiniz istekler masaüstündeki Koderra Yönetim açıkken işlenir (dakikada bir). Sonuç burada görünür.</p><div class="kart" style="overflow:auto"><table id="i-tab"></table></div></section>
+</main></div>
+<script>
+const API='https://api.github.com';
+const CFG={"owner":"makifcekod","veriRepo":"koderra-veri","programlar":[{"slug":"kisisel-muhasebecim","ad":"KM"}]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PA={masaustu:'Windows',mobil:'Android',hepsi:'Hepsi'};
+let TOK='',OZ=null,SLUG='',ISL=[],ZMN=null;
+const LS='km-web-jeton';
+const ls={g:k=>{try{return localStorage.getItem(k)}catch{return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},d:k=>{try{localStorage.removeItem(k)}catch{}}};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+// --- Jeton şifreleme: PBKDF2 + AES-GCM (parola yalnızca bellekte) ---
+async function anahtar(par,tuz){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(par),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:tuz,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sifrele(jt,par){const tuz=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await anahtar(par,tuz),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(jt));return JSON.stringify({t:b64(tuz),i:b64(iv),c:b64(c)})}
+async function coz(blob,par){const o=JSON.parse(blob),k=await anahtar(par,ub64(o.t));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.i)},k,ub64(o.c)))}
+// --- GitHub API ---
+async function gh(yol,{method='GET',body,raw}={}){
+ const r=await fetch(API+'/repos/'+encodeURIComponent(CFG.owner)+'/'+encodeURIComponent(CFG.veriRepo)+'/contents/'+yol.split('/').map(encodeURIComponent).join('/'),{method,cache:'no-store',headers:{Authorization:'Bearer '+TOK,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===401)throw new Error('Jeton geçersiz veya süresi dolmuş.');
+ if(r.status===403)throw new Error('Yetki yok veya GitHub istek sınırı doldu.');
+ return r}
+async function oku(yol){const r=await gh(yol,{raw:true});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub hatası '+r.status);return await r.json()}
+async function yaz(yol,obj){const r=await gh(yol,{method:'PUT',body:{message:'web panel isteği',content:btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}});if(!r.ok)throw new Error(r.status===404?'Veri deposu bulunamadı veya jetonun erişimi yok.':r.status===422?'Bu istek zaten var.':'İstek gönderilemedi ('+r.status+').')}
+// --- Giriş ---
+async function giris(){const par=$('#k-parola').value,blob=ls.g(LS);$('#k-hata').textContent='';
+ try{if(blob){TOK=await coz(blob,par)}else{const jt=$('#k-jeton').value.trim();if(!/^[A-Za-z0-9_-]{20,255}$/.test(jt))throw new Error('Jeton biçimi geçersiz.');if(par.length<8)throw new Error('Parola en az 8 karakter olmalı.');TOK=jt;
+   const t=await gh('',{raw:false}).catch(e=>{throw e});if(t.status===401)throw new Error('Jeton geçersiz.');if(t.status===403)throw new Error('Jetonun bu depoya erişim izni yok.');ls.s(LS,await sifrele(jt,par))}}
+ catch(e){TOK='';$('#k-hata').textContent=blob?'Parola yanlış.':e.message;return}
+ $('#kilit').hidden=true;$('#uyg').hidden=false;basla()}
+function kilitle(){TOK='';OZ=null;clearInterval(ZMN);$('#uyg').hidden=true;$('#kilit').hidden=false;$('#k-parola').value='';kilitDuzen()}
+function kilitDuzen(){const var_=!!ls.g(LS);$('#k-jw').hidden=var_;$('#k-sil').hidden=!var_;$('#k-pl').textContent=var_?'Parola':'Parola belirleyin (en az 8 karakter)';$('#k-btn').textContent=var_?'Giriş':'Kaydet ve gir'}
+$('#k-btn').onclick=giris;$('#k-parola').onkeydown=e=>{if(e.key==='Enter')giris()};$('#k-sil').onclick=()=>{ls.d(LS);kilitDuzen()};kilitDuzen();
+// --- Uygulama ---
+function basla(){const pr=(CFG&&CFG.programlar)||[];$('#pg').innerHTML=pr.map(p=>`<option value="${E(p.slug)}">${E(p.ad)}</option>`).join('');SLUG=pr[0]?pr[0].slug:'';$('#pg').onchange=e=>{SLUG=e.target.value;OZ=null;ISL=[];yenile()};yenile();clearInterval(ZMN);ZMN=setInterval(()=>{yenile();sonuclar()},5000)}
+async function yenile(){if(!SLUG)return;try{const o=await oku(SLUG+'/ozet.json');if(!o){$('#cevrimdisi').hidden=false;$('#cevrimdisi').textContent='Bu program için henüz özet yok. Masaüstü Koderra Yönetim\'de GitHub sekmesinden "Şimdi eşitle" yapın.';return}OZ=o;ciz()}catch(e){$('#cevrimdisi').hidden=false;$('#cevrimdisi').textContent=e.message}}
+function tarih(s){try{return new Date(s).toLocaleString('tr-TR')}catch{return s}}
+function ciz(){const yas=(Date.now()-new Date(OZ.guncelleme).getTime())/6e4,cd=$('#cevrimdisi');
+ if(yas>12){cd.hidden=false;cd.innerHTML='<b>Masaüstü çevrimdışı görünüyor</b> (son görülme: '+E(tarih(OZ.guncelleme))+'). Gönderdiğiniz istekler, bilgisayardaki Koderra Yönetim açılınca işlenir.'}else cd.hidden=true;
+ $('#ust').textContent=(OZ.urun||'')+' · masaüstü: '+(yas>12?'çevrimdışı':'çevrimiçi');
+ $('#gk').innerHTML=['masaustu','mobil'].map(p=>{const x=OZ[p];return `<div class="kart"><h2>${PA[p]}</h2><div class="say">${E(x.surum)}</div><div class="alt">derlenen sürüm</div><div>Son duyurulan: <b>${E(x.son||'—')}</b></div><div>En düşük: <b>${E(x.min||'yok')}</b></div></div>`}).join('')+
+ `<div class="kart"><h2>Lisanslar</h2><div class="say">${OZ.lisanslar.length}</div><div class="alt">son kayıtlar</div><div>İptal: <b>${OZ.iptal.adet}</b></div></div><div class="kart"><h2>Anahtar</h2><div>${OZ.anahtarKimligi&&OZ.anahtarKimligi.uyumlu?'<span class="et iyi">Uyumlu</span>':'<span class="et kotu">Uyumsuz</span>'}</div><div class="alt">kimlik ${E((OZ.anahtarKimligi||{}).ozel||'?')}</div></div>`;
+ lisansTablo();mesajTablo()}
+function lisansTablo(){if(!OZ)return;const q=$('#l-ara').value.trim().toLowerCase(),L=OZ.lisanslar.filter(x=>!q||[x.ad,x.firma,x.eposta,x.id,x.tel].join(' ').toLowerCase().includes(q));
+ $('#l-tab').innerHTML='<tr><th>Tarih</th><th>Sahip</th><th>Platform</th><th>No</th><th></th></tr>'+(L.length?L.map(x=>`<tr><td>${E(x.tarih)}</td><td>${x.tur==='kurumsal'?'<b>'+E(x.firma)+'</b><br>':''}${E(x.ad)}<br><span class="alt">${E(x.eposta)} ${E(x.tel)}</span></td><td>${PA[x.platform]||E(x.platform)}</td><td>${E(x.id)}</td><td>${x.iptal?`<span class="et kotu">iptal</span> <button class="b g s" onclick="iptal('${E(x.id)}',true)">Geri al</button>`:`<button class="b k s" onclick="iptal('${E(x.id)}',false)">İptal et</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="alt">Kayıt yok.</td></tr>')}
+function mesajTablo(){if(!OZ)return;$('#m-tab').innerHTML='<tr><th>Kime</th><th>Başlık</th><th>Tarih</th><th></th></tr>'+(OZ.mesaj.liste.length?OZ.mesaj.liste.map(m=>`<tr><td>${PA[m.hedef]||''}</td><td>${m.onem==='acil'?'<span class="et kotu">ACİL</span> ':''}${E(m.baslik)}</td><td>${E(m.tarih)}</td><td><button class="b k s" onclick="mesajSil('${E(m.id)}')">Sil</button></td></tr>`).join(''):'<tr><td colspan="4" class="alt">Yok.</td></tr>')}
+// --- İstekler ---
+function bosluk(){return crypto.randomUUID()}
+async function istek(islem,args,ad){if(!SLUG)return;const id=bosluk();try{await yaz(SLUG+'/istekler/'+id+'.json',{v:1,islem,args,tarih:new Date().toISOString(),kaynak:'web'})}catch(e){alert(e.message);return false}
+ ISL.unshift({id,islem,ad,args,t:Date.now(),durum:'bekliyor'});islemCiz();sekme('islem');return true}
+async function sonuclar(){let d=false;for(const x of ISL){if(x.durum!=='bekliyor')continue;try{const s=await oku(SLUG+'/sonuclar/'+x.id+'.json');if(s){x.durum=s.ok?'tamam':'hata';x.sonuc=s;d=true}else if(Date.now()-x.t>10*6e4){x.durum='zaman';d=true}}catch{}}if(d){islemCiz();yenile()}}
+function islemCiz(){$('#i-tab').innerHTML='<tr><th>Zaman</th><th>İşlem</th><th>Durum</th><th>Sonuç</th></tr>'+(ISL.length?ISL.map((x,i)=>{let s='';
+  if(x.durum==='bekliyor')s='<span class="et uy">masaüstü bekleniyor…</span>';else if(x.durum==='zaman')s='<span class="et uy">Henüz işlenmedi (masaüstü kapalı olabilir; açılınca işlenir)</span>';
+  else if(x.durum==='hata'){s='<span class="et kotu">Hata</span> '+E(x.sonuc.hata)+(x.sonuc.onayGerek?` <button class="b g s" onclick="onayla(${i})">Yine de yap</button>`:'')}
+  else{const v=x.sonuc.veri||{};s='<span class="et iyi">Tamam</span> ';if(x.islem==='lisansUret'){const ep=v.eposta_gonderim;s+=`<div>Lisans no: <b>${E(v.id)}</b> · ${E(v.ad)}</div><div class="kod" id="kod${i}">${E(v.kod)}</div><button class="b g s" onclick="kopya(${i})">Kodu kopyala</button> ${ep?(ep.ok?'<span class="et iyi">E-posta gönderildi</span>':'<span class="et kotu">E-posta gönderilemedi: '+E(ep.mesaj)+'</span>'):''}${v.uyari?'<div class="alt">'+E(v.uyari)+'</div>':''}`}}
+  return `<tr><td>${E(tarih(x.t))}</td><td>${E(x.ad)}</td><td>${x.durum}</td><td>${s}</td></tr>`}).join(''):'<tr><td colspan="4" class="alt">Bu oturumda gönderilen istek yok.</td></tr>')}
+function kopya(i){const t=$('#kod'+i).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{})}
+async function onayla(i){const x=ISL[i];await istek(x.islem,Object.assign({},x.args,{onay:true}),x.ad+' (onaylı)')}
+// --- Formlar ---
+async function lisansUret(){const g=id=>$('#'+id).value;const ok=await istek('lisansUret',{platform:g('l-pl'),tur:g('l-tur'),firma:g('l-firma'),yetkili:g('l-yetkili'),telefon:g('l-tel'),eposta:g('l-mail'),makine:g('l-mk'),gun:g('l-gun'),gonder:$('#l-gonder').checked},'Lisans: '+(g('l-yetkili')||'?'));if(ok)['l-firma','l-yetkili','l-tel','l-mail','l-mk'].forEach(i=>$('#'+i).value='')}
+function iptal(id,geri){if(!confirm(geri?'İptal geri alınsın mı?':id+' lisansı iptal edilsin mi? Müşteri uygulaması kilitlenir.'))return;istek(geri?'iptalGeriAl':'iptalEt',{id},(geri?'İptal geri al ':'İptal ')+id)}
+function duyur(onay){const pl=$('#s-pl').value;istek('surumDuyur',{platform:pl,surum:$('#s-v').value.trim(),url:$('#s-url').value.trim(),notlar:$('#s-not').value,onay},PA[pl]+' '+($('#s-v').value||'?')+' duyurusu')}
+function minKaydet(){const pl=$('#s-mpl').value,m=$('#s-min').value.trim();if(m&&!confirm(m+' altındaki '+PA[pl]+' sürümleri kilitlenecek. Devam?'))return;istek('minAyarla',{platform:pl,min:m},PA[pl]+' en düşük sürüm: '+(m||'yok'))}
+function mesajGonder(){const g=id=>$('#'+id).value;istek('mesajGonder',{hedef:g('m-hedef'),baslik:g('m-baslik'),metin:g('m-metin'),url:g('m-url'),gun:g('m-gun'),onem:$('#m-acil').checked?'acil':'normal'},'Bildirim: '+(g('m-baslik')||'?'))}
+function mesajSil(id){if(confirm('Bu bildirim silinsin mi?'))istek('mesajSil',{id},'Bildirim sil')}
+function sekme(n){$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.s===n));$$('.sec').forEach(x=>x.classList.toggle('on',x.id==='s-'+n))}
+$$('nav button').forEach(b=>b.onclick=()=>sekme(b.dataset.s));
+$('#l-tur').onchange=()=>$('#l-fw').hidden=$('#l-tur').value!=='kurumsal';$('#l-ara').oninput=lisansTablo;
+if(!CFG)document.body.insertAdjacentHTML('afterbegin','<div class="uyar">Bu sayfa şablondur; masaüstü Koderra Yönetim\'den "Web panelini yayınla" ile üretilmelidir.</div>');
+</script></body></html>
